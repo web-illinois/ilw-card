@@ -38,14 +38,17 @@ export default class Card extends LitElement {
         super();
     }
 
-    protected  _click (ev: MouseEvent)  {
-        const target = ev.target as HTMLElement;
-        // Don't click the card if there's an element inside that's already clickable
-        if (target.tagName !== "A" && target.tagName !== "BUTTON") {
-            const link = this.querySelector("a");
-            link?.click();
-        }
-    };
+    protected _click(ev: MouseEvent) {
+        // Let the browser handle links and buttons, including clicks on their children.
+        const target = ev.target as Element;
+        if (target.closest("a, button") || ev.defaultPrevented) return;
+        if (ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.altKey) return;
+
+        const selection = this.ownerDocument.getSelection();
+        if (selection && !selection.isCollapsed && selection.containsNode(this, true)) return;
+
+        this.querySelector("a")?.click();
+    }
 
     /**
      * Tracks the number of graphic elements (images and icons) in the card, so we can
